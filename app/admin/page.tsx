@@ -298,20 +298,33 @@ export default function AdminDashboardPage() {
     }
   }
 
+  const [updatingCoverId, setUpdatingCoverId] = useState<string | null>(null)
+
   const handleChangeAlbumCover = async (albumId: string, file: File) => {
-    const fd = new FormData()
-    fd.append("file", file)
-    const upRes = await fetch("/api/upload", { method: "POST", body: fd })
-    if (!upRes.ok) return
-    const { imageUrl } = await upRes.json()
-    const res = await fetch(`/api/albums/${albumId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ coverUrl: imageUrl }),
-    })
-    if (res.ok) {
-      showToast("Album cover updated.")
-      await loadAllData()
+    setUpdatingCoverId(albumId)
+    try {
+      const fd = new FormData()
+      fd.append("file", file)
+      const upRes = await fetch("/api/upload", { method: "POST", body: fd })
+      if (!upRes.ok) {
+        showToast("Failed to upload cover image.")
+        return
+      }
+      const { imageUrl } = await upRes.json()
+      const res = await fetch(`/api/albums/${albumId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ coverUrl: imageUrl }),
+      })
+      if (res.ok) {
+        setAlbums((prev) =>
+          prev.map((a) => (a.id === albumId ? { ...a, coverUrl: imageUrl } : a))
+        )
+        showToast("Album cover updated.")
+        await loadAllData()
+      }
+    } finally {
+      setUpdatingCoverId(null)
     }
   }
 
@@ -909,11 +922,18 @@ export default function AdminDashboardPage() {
                     key={alb.id}
                     className="overflow-hidden rounded-sm border border-white/10 bg-[#131317]"
                   >
-                    <img
-                      src={alb.coverUrl}
-                      alt={alb.title}
-                      className="aspect-[16/9] w-full object-cover"
-                    />
+                    <div className="relative">
+                      <img
+                        src={alb.coverUrl}
+                        alt={alb.title}
+                        className="aspect-[16/9] w-full object-cover"
+                      />
+                      {updatingCoverId === alb.id && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/70 font-mono text-xs text-amber-300 uppercase">
+                          Updating Cover...
+                        </div>
+                      )}
+                    </div>
                     <div className="p-4">
                       <div className="flex items-center justify-between font-mono text-[10px] text-white/50 uppercase">
                         <span>{alb.date}</span>
