@@ -1364,7 +1364,7 @@ export default function AdminDashboardPage() {
             <input
               type="file"
               multiple
-              accept="image/*"
+              accept="image/*,video/*"
               required
               onChange={(e) => setUploadFiles(e.target.files)}
               className="w-full text-xs text-white/75"

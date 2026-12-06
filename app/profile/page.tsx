@@ -223,7 +223,7 @@ export default function ProfilePage() {
                 />
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/*,video/*"
                   required
                   onChange={(e) => {
                     const file = e.target.files?.[0] ?? null

@@ -9,7 +9,11 @@ export function isValidEmail(email: string): boolean {
 
 export function isValidUrlOrPath(value: string): boolean {
   if (!value) return false
-  if (value.startsWith("/uploads/") || value.startsWith("data:image/")) {
+  if (
+    value.startsWith("/uploads/") ||
+    value.startsWith("data:image/") ||
+    value.startsWith("data:video/")
+  ) {
     return true
   }
   try {

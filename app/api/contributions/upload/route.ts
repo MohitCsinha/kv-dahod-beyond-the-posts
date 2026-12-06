@@ -10,8 +10,11 @@ const ALLOWED_MIME_TYPES = new Set([
   "image/png",
   "image/webp",
   "image/avif",
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
 ])
-const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024 // 10 MB
+const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024 // 50 MB
 
 export async function POST(request: Request) {
   const session = await getSessionFromCookies()

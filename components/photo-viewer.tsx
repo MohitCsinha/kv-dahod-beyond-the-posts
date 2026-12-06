@@ -131,11 +131,21 @@ export function PhotoViewer({
             <ChevronLeft className="h-5 w-5" />
           </button>
 
-          <img
-            src={photo.imageUrl}
-            alt={photo.title}
-            className="max-h-[65vh] w-auto max-w-full rounded-sm object-contain shadow-2xl lg:max-h-[80vh]"
-          />
+          {photo.imageUrl.startsWith("data:video/") ||
+          /\.(mp4|webm|mov)(\?|$)/i.test(photo.imageUrl) ? (
+            <video
+              src={photo.imageUrl}
+              controls
+              autoPlay
+              className="max-h-[65vh] w-auto max-w-full rounded-sm object-contain shadow-2xl lg:max-h-[80vh]"
+            />
+          ) : (
+            <img
+              src={photo.imageUrl}
+              alt={photo.title}
+              className="max-h-[65vh] w-auto max-w-full rounded-sm object-contain shadow-2xl lg:max-h-[80vh]"
+            />
+          )}
 
           <button
             type="button"
