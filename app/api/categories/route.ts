@@ -2,13 +2,13 @@ import { NextResponse } from "next/server"
 import { requireAdmin } from "@/lib/server/auth"
 import {
   appendActivityLog,
-  readDatabase,
-  writeDatabase,
+  readDatabaseAsync,
+  writeDatabaseAsync,
 } from "@/lib/server/store"
 import { ALLOWED_CATEGORIES, sanitizeText } from "@/lib/server/validation"
 
 export async function GET() {
-  const db = readDatabase()
+  const db = await readDatabaseAsync()
   const categories =
     db.categories && db.categories.length > 0
       ? db.categories
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
       )
     }
 
-    const db = readDatabase()
+    const db = await readDatabaseAsync()
     const current =
       db.categories && db.categories.length > 0
         ? db.categories
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
       targetType: "auth",
       details: `Added event category "${name}".`,
     })
-    writeDatabase(db)
+    await writeDatabaseAsync(db)
 
     return NextResponse.json({ categories: db.categories }, { status: 201 })
   } catch {
@@ -76,7 +76,7 @@ export async function DELETE(request: Request) {
       )
     }
 
-    const db = readDatabase()
+    const db = await readDatabaseAsync()
     const current =
       db.categories && db.categories.length > 0
         ? db.categories
@@ -92,7 +92,7 @@ export async function DELETE(request: Request) {
       targetType: "auth",
       details: `Removed event category "${name}".`,
     })
-    writeDatabase(db)
+    await writeDatabaseAsync(db)
 
     return NextResponse.json({ categories: db.categories })
   } catch {
