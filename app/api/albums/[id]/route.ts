@@ -2,8 +2,8 @@ import { NextResponse } from "next/server"
 import { requireAdmin } from "@/lib/server/auth"
 import {
   appendActivityLog,
-  readDatabase,
-  writeDatabase,
+  readDatabaseAsync,
+  writeDatabaseAsync,
 } from "@/lib/server/store"
 import { isValidUrlOrPath, sanitizeText } from "@/lib/server/validation"
 
@@ -18,7 +18,7 @@ export async function PATCH(
 
   try {
     const body = await request.json()
-    const db = readDatabase()
+    const db = await readDatabaseAsync()
     const index = db.albums.findIndex((a) => a.id === id)
     if (index === -1) {
       return NextResponse.json({ error: "Album not found." }, { status: 404 })
@@ -63,7 +63,7 @@ export async function PATCH(
       targetId: updated.id,
       details: `Updated album "${updated.title}".`,
     })
-    writeDatabase(db)
+    await writeDatabaseAsync(db)
 
     return NextResponse.json({ album: updated })
   } catch {

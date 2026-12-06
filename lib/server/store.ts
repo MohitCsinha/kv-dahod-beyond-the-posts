@@ -1,6 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import crypto from "node:crypto"
+import { getDatabase } from "@netlify/database"
 import {
   ARCHIVE_ALBUMS,
   ARCHIVE_PHOTOS,
@@ -159,6 +160,39 @@ export function writeDatabase(db: ArchiveDatabase): void {
     // Serverless read-only filesystem fallback
     fs.writeFileSync(TMP_DB_PATH, payload, "utf-8")
   }
+}
+
+export async function readDatabaseAsync(): Promise<ArchiveDatabase> {
+  if (process.env.NETLIFY_DB_URL) {
+    try {
+      const db = getDatabase()
+      await db.sql`CREATE TABLE IF NOT EXISTS archive_state (id INTEGER PRIMARY KEY, data JSONB NOT NULL)`
+      const rows = await db.sql`SELECT data FROM archive_state WHERE id = 1`
+      if (rows.length > 0 && rows[0]?.data) {
+        return rows[0].data as ArchiveDatabase
+      }
+      const initial = readDatabase()
+      await db.sql`INSERT INTO archive_state (id, data) VALUES (1, ${JSON.stringify(initial)}::jsonb) ON CONFLICT (id) DO NOTHING`
+      return initial
+    } catch {
+      // Fallback to local/tmp
+    }
+  }
+  return readDatabase()
+}
+
+export async function writeDatabaseAsync(data: ArchiveDatabase): Promise<void> {
+  if (process.env.NETLIFY_DB_URL) {
+    try {
+      const db = getDatabase()
+      await db.sql`CREATE TABLE IF NOT EXISTS archive_state (id INTEGER PRIMARY KEY, data JSONB NOT NULL)`
+      await db.sql`INSERT INTO archive_state (id, data) VALUES (1, ${JSON.stringify(data)}::jsonb) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data`
+      return
+    } catch {
+      // Fallback to local/tmp
+    }
+  }
+  writeDatabase(data)
 }
 
 export function appendActivityLog(

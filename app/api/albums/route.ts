@@ -4,8 +4,8 @@ import { getSessionFromCookies, requireAdmin } from "@/lib/server/auth"
 import { checkRateLimit, getClientIp } from "@/lib/server/rate-limit"
 import {
   appendActivityLog,
-  readDatabase,
-  writeDatabase,
+  readDatabaseAsync,
+  writeDatabaseAsync,
 } from "@/lib/server/store"
 import { isValidUrlOrPath, sanitizeText } from "@/lib/server/validation"
 
@@ -25,7 +25,7 @@ export async function GET(request: Request) {
     allowUnapproved = Boolean(session)
   }
 
-  const db = readDatabase()
+  const db = await readDatabaseAsync()
   const albums = db.albums
     .filter((album) => allowUnapproved || album.approved)
     .map((album) => ({
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
       )
     }
 
-    const db = readDatabase()
+    const db = await readDatabaseAsync()
     const baseSlug = title
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
@@ -89,7 +89,7 @@ export async function POST(request: Request) {
       targetId: newAlbum.id,
       details: `Created album "${newAlbum.title}" (${newAlbum.event}).`,
     })
-    writeDatabase(db)
+    await writeDatabaseAsync(db)
 
     return NextResponse.json({ album: newAlbum }, { status: 201 })
   } catch {
