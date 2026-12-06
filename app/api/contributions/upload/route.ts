@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   }
 
   const ip = getClientIp(request)
-  const rl = checkRateLimit(`contrib-upload:${ip}`, 20, 60_000)
+  const rl = checkRateLimit(`contrib-upload:${ip}`, 200, 60_000)
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Upload rate limit exceeded." },
@@ -64,17 +64,23 @@ export async function POST(request: Request) {
     const filename = `kvd-user-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`
     const uploadDir = path.join(process.cwd(), "public", "uploads")
 
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true })
-    }
-
     const buffer = Buffer.from(await file.arrayBuffer())
-    fs.writeFileSync(path.join(uploadDir, filename), buffer)
-
-    return NextResponse.json(
-      { imageUrl: `/uploads/${filename}` },
-      { status: 201 }
-    )
+    try {
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true })
+      }
+      fs.writeFileSync(path.join(uploadDir, filename), buffer)
+      return NextResponse.json(
+        { imageUrl: `/uploads/${filename}` },
+        { status: 201 }
+      )
+    } catch {
+      const dataUrl = `data:${file.type};base64,${buffer.toString("base64")}`
+      return NextResponse.json(
+        { imageUrl: dataUrl },
+        { status: 201 }
+      )
+    }
   } catch {
     return NextResponse.json(
       { error: "Failed to upload image." },
