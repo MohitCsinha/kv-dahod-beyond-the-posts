@@ -262,6 +262,38 @@ export default function ContactPage() {
                     </p>
                   </div>
                 </div>
+
+                <div className="mt-6 border-t border-black/10 pt-5 dark:border-white/10">
+                  <p className="font-mono text-[11px] tracking-[0.16em] text-muted-foreground uppercase">
+                    Social Media
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2.5">
+                    <a
+                      href="https://instagram.com/kvdahod"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-full border border-black/15 px-3.5 py-1.5 font-mono text-[11px] uppercase transition-colors hover:bg-foreground hover:text-background dark:border-white/15"
+                    >
+                      Instagram
+                    </a>
+                    <a
+                      href="https://youtube.com/@kvdahod"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-full border border-black/15 px-3.5 py-1.5 font-mono text-[11px] uppercase transition-colors hover:bg-foreground hover:text-background dark:border-white/15"
+                    >
+                      YouTube
+                    </a>
+                    <a
+                      href="https://x.com/kvdahod"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-full border border-black/15 px-3.5 py-1.5 font-mono text-[11px] uppercase transition-colors hover:bg-foreground hover:text-background dark:border-white/15"
+                    >
+                      X / Twitter
+                    </a>
+                  </div>
+                </div>
               </div>
 
               <div className="rounded-sm border border-black/10 bg-black/[0.03] p-6 dark:border-white/10 dark:bg-white/[0.03]">
