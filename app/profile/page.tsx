@@ -29,8 +29,8 @@ export default function ProfilePage() {
 
   const [title, setTitle] = useState("")
   const [caption, setCaption] = useState("")
-  const [selectedFile, setSelectedFile] = useState<File | null>(null)
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([])
+  const [uploadProgress, setUploadProgress] = useState<string | null>(null)
   const [category, setCategory] = useState<PhotoCategory>("Campus Life")
   const [albumSlug, setAlbumSlug] = useState("annual-day-2026")
   const [submitting, setSubmitting] = useState(false)
@@ -77,51 +77,65 @@ export default function ProfilePage() {
 
   const handleContribute = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!selectedFile) {
-      setError("Please select a photograph from your device.")
+    if (selectedFiles.length === 0) {
+      setError("Please select one or more photographs/videos or a folder.")
       return
     }
     setSubmitting(true)
     setError(null)
     setSubmitted(false)
     try {
-      const fd = new FormData()
-      fd.append("file", selectedFile)
-      const upRes = await fetch("/api/contributions/upload", {
-        method: "POST",
-        body: fd,
-      })
-      const upData = await upRes.json()
-      if (!upRes.ok) {
-        setError(upData?.error || "Failed to upload image.")
+      const mediaFiles = selectedFiles.filter(
+        (f) => f.type.startsWith("image/") || f.type.startsWith("video/")
+      )
+      if (mediaFiles.length === 0) {
+        setError("No supported image or video files found in selection.")
         return
       }
 
-      const res = await fetch("/api/contributions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title,
-          caption,
-          imageUrl: upData.imageUrl,
-          category,
-          albumSlug,
-        }),
-      })
-      const data = await res.json()
-      if (!res.ok) {
-        setError(data?.error || "Failed to submit photograph.")
-        return
+      for (let i = 0; i < mediaFiles.length; i++) {
+        const file = mediaFiles[i]
+        setUploadProgress(`Uploading ${i + 1} of ${mediaFiles.length}...`)
+        const fd = new FormData()
+        fd.append("file", file)
+        const upRes = await fetch("/api/contributions/upload", {
+          method: "POST",
+          body: fd,
+        })
+        const upData = await upRes.json()
+        if (!upRes.ok) {
+          setError(upData?.error || `Failed to upload ${file.name}.`)
+          return
+        }
+
+        const res = await fetch("/api/contributions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: title.trim() || `${category} Frame`,
+            caption,
+            imageUrl: upData.imageUrl,
+            category,
+            albumSlug,
+          }),
+        })
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}))
+          setError(data?.error || "Failed to submit photograph.")
+          return
+        }
       }
+
       setSubmitted(true)
       setTitle("")
       setCaption("")
-      setSelectedFile(null)
-      setPreviewUrl(null)
+      setSelectedFiles([])
+      setUploadProgress(null)
     } catch {
       setError("Network error. Please try again.")
     } finally {
       setSubmitting(false)
+      setUploadProgress(null)
     }
   }
 
@@ -212,37 +226,62 @@ export default function ProfilePage() {
                 </p>
               )}
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-3">
                 <input
                   type="text"
-                  required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Photograph Title"
-                  className="h-10 rounded-sm border border-black/15 bg-transparent px-3 text-sm outline-none focus:border-foreground dark:border-white/15"
+                  placeholder="Optional Title (defaults to Category Frame)"
+                  className="h-10 w-full rounded-sm border border-black/15 bg-transparent px-3 text-sm outline-none focus:border-foreground dark:border-white/15"
                 />
-                <input
-                  type="file"
-                  accept="image/*,video/*"
-                  required
-                  onChange={(e) => {
-                    const file = e.target.files?.[0] ?? null
-                    setSelectedFile(file)
-                    setPreviewUrl(file ? URL.createObjectURL(file) : null)
-                  }}
-                  className="h-10 rounded-sm border border-black/15 bg-transparent px-3 py-2 text-xs text-muted-foreground file:mr-3 file:rounded-full file:border-0 file:bg-foreground file:px-3 file:py-1 file:font-mono file:text-[10px] file:text-background file:uppercase dark:border-white/15"
-                />
-              </div>
 
-              {previewUrl && (
-                <div className="overflow-hidden rounded-sm border border-black/10 dark:border-white/10">
-                  <img
-                    src={previewUrl}
-                    alt="Selected preview"
-                    className="max-h-56 w-auto object-contain"
-                  />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="flex cursor-pointer flex-col justify-center rounded-sm border border-dashed border-black/20 p-3 text-xs text-muted-foreground hover:border-foreground dark:border-white/20">
+                    <span className="font-mono text-[10px] tracking-[0.14em] text-foreground uppercase">
+                      Select Multiple Files
+                    </span>
+                    <span className="mt-0.5 text-[11px]">
+                      Photos or videos (bulk)
+                    </span>
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/*,video/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files ?? [])
+                        if (files.length) setSelectedFiles(files)
+                      }}
+                    />
+                  </label>
+
+                  <label className="flex cursor-pointer flex-col justify-center rounded-sm border border-dashed border-black/20 p-3 text-xs text-muted-foreground hover:border-foreground dark:border-white/20">
+                    <span className="font-mono text-[10px] tracking-[0.14em] text-foreground uppercase">
+                      Select Full Folder
+                    </span>
+                    <span className="mt-0.5 text-[11px]">
+                      Upload an entire folder
+                    </span>
+                    <input
+                      type="file"
+                      multiple
+                      webkitdirectory=""
+                      className="hidden"
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files ?? [])
+                        if (files.length) setSelectedFiles(files)
+                      }}
+                    />
+                  </label>
                 </div>
-              )}
+
+                {selectedFiles.length > 0 && (
+                  <p className="font-mono text-xs text-emerald-600 dark:text-emerald-400">
+                    {selectedFiles.length} file(s) selected{" "}
+                    {uploadProgress ? `· ${uploadProgress}` : ""}
+                  </p>
+                )}
+              </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <select
