@@ -15,6 +15,9 @@ const DEFAULT_SETTINGS: SiteSettings = {
     "KV DAHOD — BEYOND THE POSTS preserves unposted school photographs, candid campus mornings, and shared memories of Kendriya Vidyalaya Dahod.",
   contactEmail: "archive@kvdahod.edu.in",
   campusLocation: "Kendriya Vidyalaya Dahod, Gujarat",
+  instagramUrl: "https://instagram.com/kvdahod",
+  youtubeUrl: "https://youtube.com/@kvdahod",
+  twitterUrl: "https://x.com/kvdahod",
 }
 
 export async function GET() {
@@ -50,6 +53,18 @@ export async function PATCH(request: Request) {
         typeof body.campusLocation === "string"
           ? sanitizeText(body.campusLocation, 160)
           : current.campusLocation,
+      instagramUrl:
+        typeof body.instagramUrl === "string"
+          ? sanitizeText(body.instagramUrl, 240)
+          : current.instagramUrl,
+      youtubeUrl:
+        typeof body.youtubeUrl === "string"
+          ? sanitizeText(body.youtubeUrl, 240)
+          : current.youtubeUrl,
+      twitterUrl:
+        typeof body.twitterUrl === "string"
+          ? sanitizeText(body.twitterUrl, 240)
+          : current.twitterUrl,
     }
 
     db.settings = updated

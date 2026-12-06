@@ -65,6 +65,9 @@ interface SiteSettings {
   aboutLead: string
   contactEmail: string
   campusLocation: string
+  instagramUrl?: string
+  youtubeUrl?: string
+  twitterUrl?: string
 }
 
 export default function AdminDashboardPage() {
@@ -1124,6 +1127,50 @@ export default function AdminDashboardPage() {
                     onChange={(e) =>
                       setSettings({ ...settings, campusLocation: e.target.value })
                     }
+                    className="mt-1.5 h-10 w-full rounded-sm border border-white/15 bg-black/30 px-3 text-sm"
+                  />
+                </div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label className="block font-mono text-[10px] tracking-[0.16em] text-white/60 uppercase">
+                    Instagram URL
+                  </label>
+                  <input
+                    type="url"
+                    value={settings.instagramUrl ?? ""}
+                    onChange={(e) =>
+                      setSettings({ ...settings, instagramUrl: e.target.value })
+                    }
+                    placeholder="https://instagram.com/..."
+                    className="mt-1.5 h-10 w-full rounded-sm border border-white/15 bg-black/30 px-3 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono text-[10px] tracking-[0.16em] text-white/60 uppercase">
+                    YouTube URL
+                  </label>
+                  <input
+                    type="url"
+                    value={settings.youtubeUrl ?? ""}
+                    onChange={(e) =>
+                      setSettings({ ...settings, youtubeUrl: e.target.value })
+                    }
+                    placeholder="https://youtube.com/..."
+                    className="mt-1.5 h-10 w-full rounded-sm border border-white/15 bg-black/30 px-3 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block font-mono text-[10px] tracking-[0.16em] text-white/60 uppercase">
+                    X / Twitter URL
+                  </label>
+                  <input
+                    type="url"
+                    value={settings.twitterUrl ?? ""}
+                    onChange={(e) =>
+                      setSettings({ ...settings, twitterUrl: e.target.value })
+                    }
+                    placeholder="https://x.com/..."
                     className="mt-1.5 h-10 w-full rounded-sm border border-white/15 bg-black/30 px-3 text-sm"
                   />
                 </div>

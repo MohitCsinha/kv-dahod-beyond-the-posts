@@ -53,6 +53,9 @@ export interface SiteSettings {
   aboutLead: string
   contactEmail: string
   campusLocation: string
+  instagramUrl?: string
+  youtubeUrl?: string
+  twitterUrl?: string
 }
 
 export interface ArchiveDatabase {
