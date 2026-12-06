@@ -1,0 +1,72 @@
+import { NextResponse } from "next/server"
+import { requireAdmin } from "@/lib/server/auth"
+import {
+  appendActivityLog,
+  readDatabase,
+  writeDatabase,
+  type SiteSettings,
+} from "@/lib/server/store"
+import { sanitizeText } from "@/lib/server/validation"
+
+const DEFAULT_SETTINGS: SiteSettings = {
+  announcement:
+    "Annual Day 2026 & KVS Regional Sports Meet frames are now open for archival review.",
+  aboutLead:
+    "KV DAHOD — BEYOND THE POSTS preserves unposted school photographs, candid campus mornings, and shared memories of Kendriya Vidyalaya Dahod.",
+  contactEmail: "archive@kvdahod.edu.in",
+  campusLocation: "Kendriya Vidyalaya Dahod, Gujarat",
+}
+
+export async function GET() {
+  const db = readDatabase()
+  return NextResponse.json({
+    settings: db.settings ?? DEFAULT_SETTINGS,
+  })
+}
+
+export async function PATCH(request: Request) {
+  const auth = await requireAdmin()
+  if (auth.errorResponse) return auth.errorResponse
+
+  try {
+    const body = await request.json()
+    const db = readDatabase()
+    const current = db.settings ?? DEFAULT_SETTINGS
+
+    const updated: SiteSettings = {
+      announcement:
+        typeof body.announcement === "string"
+          ? sanitizeText(body.announcement, 300)
+          : current.announcement,
+      aboutLead:
+        typeof body.aboutLead === "string"
+          ? sanitizeText(body.aboutLead, 600)
+          : current.aboutLead,
+      contactEmail:
+        typeof body.contactEmail === "string"
+          ? sanitizeText(body.contactEmail, 120)
+          : current.contactEmail,
+      campusLocation:
+        typeof body.campusLocation === "string"
+          ? sanitizeText(body.campusLocation, 160)
+          : current.campusLocation,
+    }
+
+    db.settings = updated
+    appendActivityLog(db, {
+      actorId: auth.session.userId,
+      actorEmail: auth.session.email,
+      action: "SETTINGS_UPDATED",
+      targetType: "auth",
+      details: "Updated website announcement and About/Contact information.",
+    })
+    writeDatabase(db)
+
+    return NextResponse.json({ settings: updated })
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid request payload." },
+      { status: 400 }
+    )
+  }
+}
