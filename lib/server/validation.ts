@@ -9,7 +9,9 @@ export function isValidEmail(email: string): boolean {
 
 export function isValidUrlOrPath(value: string): boolean {
   if (!value) return false
-  if (value.startsWith("/uploads/")) return true
+  if (value.startsWith("/uploads/") || value.startsWith("data:image/")) {
+    return true
+  }
   try {
     const url = new URL(value)
     return url.protocol === "https:" || url.protocol === "http:"

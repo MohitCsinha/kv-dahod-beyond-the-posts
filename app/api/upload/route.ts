@@ -55,21 +55,31 @@ export async function POST(request: Request) {
     const filename = `kvd-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`
     const uploadDir = path.join(process.cwd(), "public", "uploads")
 
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true })
-    }
-
     const buffer = Buffer.from(await file.arrayBuffer())
-    fs.writeFileSync(path.join(uploadDir, filename), buffer)
-
-    return NextResponse.json(
-      {
-        imageUrl: `/uploads/${filename}`,
-        size: file.size,
-        mimeType: file.type,
-      },
-      { status: 201 }
-    )
+    try {
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true })
+      }
+      fs.writeFileSync(path.join(uploadDir, filename), buffer)
+      return NextResponse.json(
+        {
+          imageUrl: `/uploads/${filename}`,
+          size: file.size,
+          mimeType: file.type,
+        },
+        { status: 201 }
+      )
+    } catch {
+      const dataUrl = `data:${file.type};base64,${buffer.toString("base64")}`
+      return NextResponse.json(
+        {
+          imageUrl: dataUrl,
+          size: file.size,
+          mimeType: file.type,
+        },
+        { status: 201 }
+      )
+    }
   } catch {
     return NextResponse.json(
       { error: "Failed to process image upload." },
