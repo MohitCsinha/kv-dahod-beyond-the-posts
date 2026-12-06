@@ -25,6 +25,7 @@ export default function ProfilePage() {
   const [user, setUser] = useState<SessionUser | null>(null)
   const [loading, setLoading] = useState(true)
   const [albums, setAlbums] = useState<ArchiveAlbum[]>(() => getApprovedAlbums())
+  const [categories, setCategories] = useState<string[]>([...CATEGORIES])
 
   const [title, setTitle] = useState("")
   const [caption, setCaption] = useState("")
@@ -46,12 +47,22 @@ export default function ProfilePage() {
       })
       .finally(() => setLoading(false))
 
-    fetch("/api/albums")
+    fetch("/api/albums", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.albums?.length) {
           setAlbums(data.albums)
           setAlbumSlug(data.albums[0].slug)
+        }
+      })
+      .catch(() => {})
+
+    fetch("/api/categories", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.categories?.length) {
+          setCategories(data.categories)
+          setCategory(data.categories[0] as PhotoCategory)
         }
       })
       .catch(() => {})
@@ -252,7 +263,7 @@ export default function ProfilePage() {
                   }
                   className="h-10 rounded-sm border border-black/15 bg-[#F7F5F0] px-3 text-sm dark:border-white/15 dark:bg-[#0C0C0E]"
                 >
-                  {CATEGORIES.map((c) => (
+                  {categories.map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
