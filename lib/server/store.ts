@@ -1,3 +1,4 @@
+import os from "node:os"
 import fs from "node:fs"
 import path from "node:path"
 import crypto from "node:crypto"
@@ -66,6 +67,22 @@ export interface ArchiveDatabase {
 
 const DATA_DIR = path.join(process.cwd(), "data")
 const DB_PATH = path.join(DATA_DIR, "archive.json")
+const TMP_DB_PATH = path.join(os.tmpdir(), "kvd-archive.json")
+
+function getWritableDbPath(): string {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true })
+    }
+    fs.accessSync(DATA_DIR, fs.constants.W_OK)
+    return DB_PATH
+  } catch {
+    if (!fs.existsSync(TMP_DB_PATH) && fs.existsSync(DB_PATH)) {
+      fs.copyFileSync(DB_PATH, TMP_DB_PATH)
+    }
+    return TMP_DB_PATH
+  }
+}
 
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString("hex")
@@ -123,23 +140,19 @@ function createInitialDatabase(): ArchiveDatabase {
 }
 
 export function readDatabase(): ArchiveDatabase {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true })
-  }
-  if (!fs.existsSync(DB_PATH)) {
+  const targetPath = getWritableDbPath()
+  if (!fs.existsSync(targetPath)) {
     const initial = createInitialDatabase()
-    fs.writeFileSync(DB_PATH, JSON.stringify(initial, null, 2), "utf-8")
+    fs.writeFileSync(targetPath, JSON.stringify(initial, null, 2), "utf-8")
     return initial
   }
-  const raw = fs.readFileSync(DB_PATH, "utf-8")
+  const raw = fs.readFileSync(targetPath, "utf-8")
   return JSON.parse(raw) as ArchiveDatabase
 }
 
 export function writeDatabase(db: ArchiveDatabase): void {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true })
-  }
-  fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), "utf-8")
+  const targetPath = getWritableDbPath()
+  fs.writeFileSync(targetPath, JSON.stringify(db, null, 2), "utf-8")
 }
 
 export function appendActivityLog(
