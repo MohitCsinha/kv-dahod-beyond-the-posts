@@ -1322,6 +1322,22 @@ export default function AdminDashboardPage() {
               }
               className="w-full rounded-sm border border-white/15 bg-black/30 p-3 text-sm"
             />
+            <select
+              value={editingPhoto.category}
+              onChange={(e) =>
+                setEditingPhoto({
+                  ...editingPhoto,
+                  category: e.target.value as PhotoCategory,
+                })
+              }
+              className="h-10 w-full rounded-sm border border-white/15 bg-[#0C0C0E] px-3 text-sm"
+            >
+              {categories.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
             <input
               type="text"
               value={editingPhoto.photographer}
