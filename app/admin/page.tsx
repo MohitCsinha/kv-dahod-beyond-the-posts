@@ -316,13 +316,15 @@ export default function AdminDashboardPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ coverUrl: imageUrl }),
       })
-      if (res.ok) {
-        setAlbums((prev) =>
-          prev.map((a) => (a.id === albumId ? { ...a, coverUrl: imageUrl } : a))
-        )
-        showToast("Album cover updated.")
-        await loadAllData()
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        showToast(err?.error || "Failed to save album cover.")
+        return
       }
+      setAlbums((prev) =>
+        prev.map((a) => (a.id === albumId ? { ...a, coverUrl: imageUrl } : a))
+      )
+      showToast("Album cover updated.")
     } finally {
       setUpdatingCoverId(null)
     }
