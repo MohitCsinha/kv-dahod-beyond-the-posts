@@ -303,14 +303,53 @@ export default function AdminDashboardPage() {
 
   const [updatingCoverId, setUpdatingCoverId] = useState<string | null>(null)
 
+  const compressCoverImage = (file: File): Promise<File> =>
+    new Promise((resolve) => {
+      const img = new Image()
+      const url = URL.createObjectURL(file)
+      img.onload = () => {
+        const maxW = 1200
+        const scale = img.width > maxW ? maxW / img.width : 1
+        const canvas = document.createElement("canvas")
+        canvas.width = Math.round(img.width * scale)
+        canvas.height = Math.round(img.height * scale)
+        const ctx = canvas.getContext("2d")
+        if (!ctx) {
+          URL.revokeObjectURL(url)
+          resolve(file)
+          return
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+        canvas.toBlob(
+          (blob) => {
+            URL.revokeObjectURL(url)
+            if (blob) {
+              resolve(new File([blob], "cover.jpg", { type: "image/jpeg" }))
+            } else {
+              resolve(file)
+            }
+          },
+          "image/jpeg",
+          0.82
+        )
+      }
+      img.onerror = () => {
+        URL.revokeObjectURL(url)
+        resolve(file)
+      }
+      img.src = url
+    })
+
   const handleChangeAlbumCover = async (albumId: string, file: File) => {
     setUpdatingCoverId(albumId)
     try {
+      const compressed = await compressCoverImage(file)
       const fd = new FormData()
-      fd.append("file", file)
+      fd.append("file", compressed)
       const upRes = await fetch("/api/upload", { method: "POST", body: fd })
       if (!upRes.ok) {
-        showToast("Failed to upload cover image.")
+        const err = await upRes.json().catch(() => ({}))
+        showToast(err?.error || "Failed to upload cover image.")
         return
       }
       const { imageUrl } = await upRes.json()
