@@ -563,7 +563,11 @@ export default function AdminDashboardPage() {
 
   const navItems: { id: AdminTab; label: string; icon: React.ReactNode }[] = [
     { id: "overview", label: "Overview", icon: <LayoutDashboard className="h-4 w-4" /> },
-    { id: "photos", label: "Photographs", icon: <ImageIcon className="h-4 w-4" /> },
+    {
+      id: "photos",
+      label: pendingCount > 0 ? `Photographs (${pendingCount} pending)` : "Photographs",
+      icon: <ImageIcon className="h-4 w-4" />,
+    },
     { id: "albums", label: "Albums", icon: <FolderOpen className="h-4 w-4" /> },
     { id: "content", label: "Content", icon: <FileText className="h-4 w-4" /> },
     { id: "privacy", label: "Privacy & Requests", icon: <ShieldAlert className="h-4 w-4" /> },

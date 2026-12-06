@@ -22,14 +22,7 @@ export async function POST(request: Request) {
     )
   }
 
-  const ip = getClientIp(request)
-  const rl = checkRateLimit(`contrib:${ip}`, 15, 60_000)
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { error: "Too many submissions. Please wait a moment." },
-      { status: 429 }
-    )
-  }
+  // No upload rate limit for bulk/folder contributions
 
   try {
     const body = await request.json()

@@ -25,14 +25,7 @@ export async function POST(request: Request) {
     )
   }
 
-  const ip = getClientIp(request)
-  const rl = checkRateLimit(`contrib-upload:${ip}`, 200, 60_000)
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { error: "Upload rate limit exceeded." },
-      { status: 429 }
-    )
-  }
+  // No upload rate limit for bulk/folder contributions
 
   try {
     const formData = await request.formData()

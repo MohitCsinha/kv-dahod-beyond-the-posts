@@ -20,14 +20,7 @@ export async function POST(request: Request) {
   const auth = await requireAdmin()
   if (auth.errorResponse) return auth.errorResponse
 
-  const ip = getClientIp(request)
-  const rl = checkRateLimit(`upload:${ip}`, 30, 60_000)
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { error: "Upload rate limit exceeded." },
-      { status: 429 }
-    )
-  }
+  // No upload rate limit for admin bulk uploads
 
   try {
     const formData = await request.formData()
