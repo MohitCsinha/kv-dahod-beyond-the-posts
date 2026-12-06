@@ -82,7 +82,7 @@ export async function DELETE(
   if (auth.errorResponse) return auth.errorResponse
 
   const { id } = await context.params
-  const db = readDatabase()
+  const db = await readDatabaseAsync()
   const index = db.albums.findIndex((a) => a.id === id)
   if (index === -1) {
     return NextResponse.json({ error: "Album not found." }, { status: 404 })
@@ -97,7 +97,7 @@ export async function DELETE(
     targetId: removed.id,
     details: `Deleted album "${removed.title}".`,
   })
-  writeDatabase(db)
+  await writeDatabaseAsync(db)
 
   return NextResponse.json({ ok: true, id: removed.id })
 }

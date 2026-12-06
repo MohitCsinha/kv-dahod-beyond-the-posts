@@ -2,8 +2,8 @@ import { NextResponse } from "next/server"
 import { requireAdmin } from "@/lib/server/auth"
 import {
   appendActivityLog,
-  readDatabase,
-  writeDatabase,
+  readDatabaseAsync,
+  writeDatabaseAsync,
   type SiteSettings,
 } from "@/lib/server/store"
 import { sanitizeText } from "@/lib/server/validation"
@@ -21,7 +21,7 @@ const DEFAULT_SETTINGS: SiteSettings = {
 }
 
 export async function GET() {
-  const db = readDatabase()
+  const db = await readDatabaseAsync()
   return NextResponse.json({
     settings: db.settings ?? DEFAULT_SETTINGS,
   })
@@ -33,7 +33,7 @@ export async function PATCH(request: Request) {
 
   try {
     const body = await request.json()
-    const db = readDatabase()
+    const db = await readDatabaseAsync()
     const current = db.settings ?? DEFAULT_SETTINGS
 
     const updated: SiteSettings = {
@@ -75,7 +75,7 @@ export async function PATCH(request: Request) {
       targetType: "auth",
       details: "Updated website announcement and About/Contact information.",
     })
-    writeDatabase(db)
+    await writeDatabaseAsync(db)
 
     return NextResponse.json({ settings: updated })
   } catch {

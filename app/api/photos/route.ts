@@ -4,8 +4,8 @@ import { getSessionFromCookies, requireAdmin } from "@/lib/server/auth"
 import { checkRateLimit, getClientIp } from "@/lib/server/rate-limit"
 import {
   appendActivityLog,
-  readDatabase,
-  writeDatabase,
+  readDatabaseAsync,
+  writeDatabaseAsync,
 } from "@/lib/server/store"
 import {
   isValidCategory,
@@ -34,7 +34,7 @@ export async function GET(request: Request) {
     allowUnapproved = Boolean(session)
   }
 
-  const db = readDatabase()
+  const db = await readDatabaseAsync()
   const photos = db.photos.filter((photo) => {
     if (!allowUnapproved && !photo.approved) return false
     if (category && category !== "All" && photo.category !== category) {
@@ -87,7 +87,7 @@ export async function POST(request: Request) {
       )
     }
 
-    const db = readDatabase()
+    const db = await readDatabaseAsync()
     const album = db.albums.find((a) => a.slug === albumSlug)
     if (!album) {
       return NextResponse.json(
@@ -130,7 +130,7 @@ export async function POST(request: Request) {
       targetId: newPhoto.id,
       details: `Uploaded "${newPhoto.title}" (${newPhoto.frameNumber}) as unpublished draft.`,
     })
-    writeDatabase(db)
+    await writeDatabaseAsync(db)
 
     return NextResponse.json({ photo: newPhoto }, { status: 201 })
   } catch {

@@ -4,8 +4,8 @@ import { getSessionFromCookies } from "@/lib/server/auth"
 import { checkRateLimit, getClientIp } from "@/lib/server/rate-limit"
 import {
   appendActivityLog,
-  readDatabase,
-  writeDatabase,
+  readDatabaseAsync,
+  writeDatabaseAsync,
 } from "@/lib/server/store"
 import {
   isValidCategory,
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid category." }, { status: 400 })
     }
 
-    const db = readDatabase()
+    const db = await readDatabaseAsync()
     const album = db.albums.find((a) => a.slug === albumSlug)
     if (!album) {
       return NextResponse.json(
@@ -88,7 +88,7 @@ export async function POST(request: Request) {
       targetId: newPhoto.id,
       details: `${session.name} contributed "${newPhoto.title}" (pending approval).`,
     })
-    writeDatabase(db)
+    await writeDatabaseAsync(db)
 
     return NextResponse.json({ photo: newPhoto }, { status: 201 })
   } catch {

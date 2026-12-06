@@ -2,14 +2,14 @@ import crypto from "node:crypto"
 import { NextResponse } from "next/server"
 import { requireAdmin } from "@/lib/server/auth"
 import { checkRateLimit, getClientIp } from "@/lib/server/rate-limit"
-import { readDatabase, writeDatabase } from "@/lib/server/store"
+import { readDatabaseAsync, writeDatabaseAsync } from "@/lib/server/store"
 import { isValidEmail, sanitizeText } from "@/lib/server/validation"
 
 export async function GET() {
   const auth = await requireAdmin()
   if (auth.errorResponse) return auth.errorResponse
 
-  const db = readDatabase()
+  const db = await readDatabaseAsync()
   return NextResponse.json({
     requests: db.requests,
     total: db.requests.length,
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
       )
     }
 
-    const db = readDatabase()
+    const db = await readDatabaseAsync()
     const newRequest = {
       id: `req-${crypto.randomUUID().slice(0, 8)}`,
       type: type as "general" | "correction" | "removal",
@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     }
 
     db.requests.unshift(newRequest)
-    writeDatabase(db)
+    await writeDatabaseAsync(db)
 
     return NextResponse.json({ request: newRequest }, { status: 201 })
   } catch {
