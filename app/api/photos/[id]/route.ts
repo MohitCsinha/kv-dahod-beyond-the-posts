@@ -2,8 +2,8 @@ import { NextResponse } from "next/server"
 import { requireAdmin } from "@/lib/server/auth"
 import {
   appendActivityLog,
-  readDatabase,
-  writeDatabase,
+  readDatabaseAsync,
+  writeDatabaseAsync,
 } from "@/lib/server/store"
 import { isValidCategory, sanitizeText } from "@/lib/server/validation"
 
@@ -18,7 +18,7 @@ export async function PATCH(
 
   try {
     const body = await request.json()
-    const db = readDatabase()
+    const db = await readDatabaseAsync()
     const index = db.photos.findIndex((p) => p.id === id)
     if (index === -1) {
       return NextResponse.json(
@@ -72,7 +72,7 @@ export async function PATCH(
       targetId: updated.id,
       details: `${action} on "${updated.title}" (${updated.frameNumber}).`,
     })
-    writeDatabase(db)
+    await writeDatabaseAsync(db)
 
     return NextResponse.json({ photo: updated })
   } catch {
@@ -91,7 +91,7 @@ export async function DELETE(
   if (auth.errorResponse) return auth.errorResponse
 
   const { id } = await context.params
-  const db = readDatabase()
+  const db = await readDatabaseAsync()
   const index = db.photos.findIndex((p) => p.id === id)
   if (index === -1) {
     return NextResponse.json(
@@ -109,7 +109,7 @@ export async function DELETE(
     targetId: removed.id,
     details: `Deleted "${removed.title}" (${removed.frameNumber}).`,
   })
-  writeDatabase(db)
+  await writeDatabaseAsync(db)
 
   return NextResponse.json({ ok: true, id: removed.id })
 }
