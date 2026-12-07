@@ -6,9 +6,9 @@ import {
 import { checkRateLimit, getClientIp } from "@/lib/server/rate-limit"
 import {
   appendActivityLog,
-  readDatabase,
+  readDatabaseAsync,
   verifyPassword,
-  writeDatabase,
+  writeDatabaseAsync,
 } from "@/lib/server/store"
 import { sanitizeText } from "@/lib/server/validation"
 
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
       )
     }
 
-    const db = readDatabase()
+    const db = await readDatabaseAsync()
     const userIndex = db.users.findIndex(
       (u) =>
         u.email.toLowerCase() === identifier ||
@@ -75,7 +75,7 @@ export async function POST(request: Request) {
         failedAttempts: attempts,
         lockedUntil,
       }
-      writeDatabase(db)
+      await writeDatabaseAsync(db)
 
       return NextResponse.json(
         {
@@ -110,7 +110,7 @@ export async function POST(request: Request) {
       targetType: "auth",
       details: `Signed in (${user.role}) from ${ip}`,
     })
-    writeDatabase(db)
+    await writeDatabaseAsync(db)
 
     const response = NextResponse.json({
       user: {

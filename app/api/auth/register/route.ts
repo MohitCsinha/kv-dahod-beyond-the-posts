@@ -8,8 +8,8 @@ import { checkRateLimit, getClientIp } from "@/lib/server/rate-limit"
 import {
   appendActivityLog,
   hashPassword,
-  readDatabase,
-  writeDatabase,
+  readDatabaseAsync,
+  writeDatabaseAsync,
 } from "@/lib/server/store"
 import { isValidEmail, sanitizeText } from "@/lib/server/validation"
 
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
       )
     }
 
-    const db = readDatabase()
+    const db = await readDatabaseAsync()
     const exists = db.users.some(
       (u) =>
         u.email.toLowerCase() === email ||
@@ -75,7 +75,7 @@ export async function POST(request: Request) {
       targetType: "auth",
       details: `New community member registered: ${newUser.username}`,
     })
-    writeDatabase(db)
+    await writeDatabaseAsync(db)
 
     const token = createSessionToken({
       userId: newUser.id,
