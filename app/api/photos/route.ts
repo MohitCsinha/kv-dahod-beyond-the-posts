@@ -8,7 +8,7 @@ import {
   writeDatabaseAsync,
 } from "@/lib/server/store"
 import {
-  isValidCategory,
+  ALLOWED_CATEGORIES,
   isValidUrlOrPath,
   sanitizeText,
 } from "@/lib/server/validation"
@@ -80,14 +80,18 @@ export async function POST(request: Request) {
       )
     }
 
-    if (!isValidCategory(category)) {
+    const db = await readDatabaseAsync()
+    const validCategories =
+      db.categories && db.categories.length > 0
+        ? db.categories
+        : [...ALLOWED_CATEGORIES]
+    if (!validCategories.includes(category)) {
       return NextResponse.json(
         { error: "Invalid photograph category." },
         { status: 400 }
       )
     }
 
-    const db = await readDatabaseAsync()
     const album = db.albums.find((a) => a.slug === albumSlug)
     if (!album) {
       return NextResponse.json(

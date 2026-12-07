@@ -1473,7 +1473,7 @@ export default function AdminDashboardPage() {
               }
               className="h-10 w-full rounded-sm border border-white/15 bg-[#0C0C0E] px-3 text-sm"
             >
-              {CATEGORIES.map((c) => (
+              {categories.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>

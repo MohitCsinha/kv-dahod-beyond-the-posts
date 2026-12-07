@@ -1,10 +1,4 @@
-export type PhotoCategory =
-  | "Campus Life"
-  | "Cultural"
-  | "Sports"
-  | "Academics"
-  | "Assemblies"
-  | "Farewell"
+export type PhotoCategory = string
 
 export interface ArchiveAlbum {
   id: string
