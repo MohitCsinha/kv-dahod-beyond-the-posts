@@ -617,10 +617,10 @@ export default function AdminDashboardPage() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`flex items-center gap-2.5 rounded-sm px-3.5 py-2.5 text-left text-xs font-medium transition-colors ${
+                className={`flex cursor-pointer items-center gap-2.5 rounded-sm px-3.5 py-2.5 text-left text-xs font-medium transition-all duration-150 active:scale-[0.98] ${
                   activeTab === item.id
-                    ? "bg-[#F2EFE9] text-[#0C0C0E]"
-                    : "text-white/70 hover:bg-white/5 hover:text-white"
+                    ? "bg-[#F2EFE9] text-[#0C0C0E] shadow-sm"
+                    : "text-white/70 hover:bg-white/10 hover:text-white"
                 }`}
               >
                 {item.icon}
@@ -649,9 +649,23 @@ export default function AdminDashboardPage() {
                   { label: "Pending / Draft", value: pendingCount },
                   { label: "Open Requests", value: pendingRequestsCount },
                 ].map((stat) => (
-                  <div
+                  <button
                     key={stat.label}
-                    className="rounded-sm border border-white/10 bg-[#131317] p-4"
+                    type="button"
+                    onClick={() => {
+                      if (stat.label === "Pending / Draft") {
+                        setPhotoFilter("pending")
+                        setActiveTab("photos")
+                      } else if (stat.label === "Open Requests") {
+                        setActiveTab("privacy")
+                      } else if (stat.label === "Total Albums") {
+                        setActiveTab("albums")
+                      } else {
+                        setPhotoFilter("all")
+                        setActiveTab("photos")
+                      }
+                    }}
+                    className="cursor-pointer rounded-sm border border-white/10 bg-[#131317] p-4 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-white/25 active:scale-[0.98]"
                   >
                     <p className="font-mono text-[10px] tracking-[0.16em] text-white/50 uppercase">
                       {stat.label}
@@ -659,7 +673,7 @@ export default function AdminDashboardPage() {
                     <p className="mt-2 font-serif text-3xl font-medium">
                       {stat.value}
                     </p>
-                  </div>
+                  </button>
                 ))}
               </div>
 
