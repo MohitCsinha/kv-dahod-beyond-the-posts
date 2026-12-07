@@ -3,7 +3,6 @@ import path from "node:path"
 import crypto from "node:crypto"
 import { NextResponse } from "next/server"
 import { getSessionFromCookies } from "@/lib/server/auth"
-import { checkRateLimit, getClientIp } from "@/lib/server/rate-limit"
 
 const ALLOWED_MIME_TYPES = new Set([
   "image/jpeg",

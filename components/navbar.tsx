@@ -23,13 +23,14 @@ export function Navbar() {
   const [signedIn, setSignedIn] = useState(false)
 
   useEffect(() => {
-    setMounted(true)
+    const id = requestAnimationFrame(() => setMounted(true))
     fetch("/api/auth/session")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.authenticated) setSignedIn(true)
       })
       .catch(() => {})
+    return () => cancelAnimationFrame(id)
   }, [])
 
   return (
