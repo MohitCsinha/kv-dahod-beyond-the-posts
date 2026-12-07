@@ -617,11 +617,10 @@ export default function AdminDashboardPage() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`flex cursor-pointer items-center gap-2.5 rounded-sm px-3.5 py-2.5 text-left text-xs font-medium transition-all duration-150 active:scale-[0.98] ${
-                  activeTab === item.id
-                    ? "bg-[#F2EFE9] text-[#0C0C0E] shadow-sm"
-                    : "text-white/70 hover:bg-white/10 hover:text-white"
-                }`}
+                className={`flex items-center gap-2.5 rounded-sm px-3.5 py-2.5 text-left text-xs font-medium transition-colors ${activeTab === item.id
+                  ? "bg-[#F2EFE9] text-[#0C0C0E]"
+                  : "text-white/70 hover:bg-white/5 hover:text-white"
+                  }`}
               >
                 {item.icon}
                 <span>{item.label}</span>
@@ -643,29 +642,46 @@ export default function AdminDashboardPage() {
             <div className="space-y-8">
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
                 {[
-                  { label: "Total Photos", value: photos.length },
-                  { label: "Total Albums", value: albums.length },
-                  { label: "Published", value: publishedCount },
-                  { label: "Pending / Draft", value: pendingCount },
-                  { label: "Open Requests", value: pendingRequestsCount },
+                  {
+                    label: "Total Photos",
+                    value: photos.length,
+                    onClick: () => {
+                      setPhotoFilter("all")
+                      setActiveTab("photos")
+                    },
+                  },
+                  {
+                    label: "Total Albums",
+                    value: albums.length,
+                    onClick: () => setActiveTab("albums"),
+                  },
+                  {
+                    label: "Published",
+                    value: publishedCount,
+                    onClick: () => {
+                      setPhotoFilter("published")
+                      setActiveTab("photos")
+                    },
+                  },
+                  {
+                    label: "Pending / Draft",
+                    value: pendingCount,
+                    onClick: () => {
+                      setPhotoFilter("pending")
+                      setActiveTab("photos")
+                    },
+                  },
+                  {
+                    label: "Open Requests",
+                    value: pendingRequestsCount,
+                    onClick: () => setActiveTab("privacy"),
+                  },
                 ].map((stat) => (
                   <button
                     key={stat.label}
                     type="button"
-                    onClick={() => {
-                      if (stat.label === "Pending / Draft") {
-                        setPhotoFilter("pending")
-                        setActiveTab("photos")
-                      } else if (stat.label === "Open Requests") {
-                        setActiveTab("privacy")
-                      } else if (stat.label === "Total Albums") {
-                        setActiveTab("albums")
-                      } else {
-                        setPhotoFilter("all")
-                        setActiveTab("photos")
-                      }
-                    }}
-                    className="cursor-pointer rounded-sm border border-white/10 bg-[#131317] p-4 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-white/25 active:scale-[0.98]"
+                    onClick={stat.onClick}
+                    className="cursor-pointer rounded-sm border border-white/10 bg-[#131317] p-4 text-left transition-all hover:-translate-y-0.5 hover:border-amber-300/40 active:scale-[0.98]"
                   >
                     <p className="font-mono text-[10px] tracking-[0.16em] text-white/50 uppercase">
                       {stat.label}
@@ -713,11 +729,10 @@ export default function AdminDashboardPage() {
                       key={f}
                       type="button"
                       onClick={() => setPhotoFilter(f)}
-                      className={`rounded-full px-4 py-1.5 font-mono text-[11px] uppercase ${
-                        photoFilter === f
-                          ? "bg-[#F2EFE9] text-[#0C0C0E]"
-                          : "border border-white/15 text-white/70"
-                      }`}
+                      className={`rounded-full px-4 py-1.5 font-mono text-[11px] uppercase ${photoFilter === f
+                        ? "bg-[#F2EFE9] text-[#0C0C0E]"
+                        : "border border-white/15 text-white/70"
+                        }`}
                     >
                       {f}
                     </button>
@@ -868,11 +883,10 @@ export default function AdminDashboardPage() {
                                   : "Photograph approved & published."
                               )
                             }
-                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[10px] uppercase ${
-                              photo.approved
-                                ? "bg-emerald-500/15 text-emerald-300"
-                                : "bg-amber-500/15 text-amber-300"
-                            }`}
+                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[10px] uppercase ${photo.approved
+                              ? "bg-emerald-500/15 text-emerald-300"
+                              : "bg-amber-500/15 text-amber-300"
+                              }`}
                           >
                             {photo.approved ? (
                               <>
@@ -923,11 +937,10 @@ export default function AdminDashboardPage() {
                             aria-label="Toggle featured"
                           >
                             <Star
-                              className={`h-4 w-4 ${
-                                photo.featured
-                                  ? "fill-amber-300 text-amber-300"
-                                  : "text-white/30"
-                              }`}
+                              className={`h-4 w-4 ${photo.featured
+                                ? "fill-amber-300 text-amber-300"
+                                : "text-white/30"
+                                }`}
                             />
                           </button>
                         </td>
@@ -1131,114 +1144,114 @@ export default function AdminDashboardPage() {
                 onSubmit={handleSaveSettings}
                 className="max-w-2xl space-y-5 rounded-sm border border-white/10 bg-[#131317] p-6"
               >
-              <h2 className="font-serif text-2xl font-medium">
-                Website Announcements &amp; Info
-              </h2>
-              <div>
-                <label className="block font-mono text-[10px] tracking-[0.16em] text-white/60 uppercase">
-                  Homepage Announcement
-                </label>
-                <input
-                  type="text"
-                  value={settings.announcement}
-                  onChange={(e) =>
-                    setSettings({ ...settings, announcement: e.target.value })
-                  }
-                  className="mt-1.5 h-10 w-full rounded-sm border border-white/15 bg-black/30 px-3 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block font-mono text-[10px] tracking-[0.16em] text-white/60 uppercase">
-                  About Page Lead
-                </label>
-                <textarea
-                  rows={3}
-                  value={settings.aboutLead}
-                  onChange={(e) =>
-                    setSettings({ ...settings, aboutLead: e.target.value })
-                  }
-                  className="mt-1.5 w-full rounded-sm border border-white/15 bg-black/30 p-3 text-sm"
-                />
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
+                <h2 className="font-serif text-2xl font-medium">
+                  Website Announcements &amp; Info
+                </h2>
                 <div>
                   <label className="block font-mono text-[10px] tracking-[0.16em] text-white/60 uppercase">
-                    Contact Email
-                  </label>
-                  <input
-                    type="email"
-                    value={settings.contactEmail}
-                    onChange={(e) =>
-                      setSettings({ ...settings, contactEmail: e.target.value })
-                    }
-                    className="mt-1.5 h-10 w-full rounded-sm border border-white/15 bg-black/30 px-3 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block font-mono text-[10px] tracking-[0.16em] text-white/60 uppercase">
-                    Campus Location
+                    Homepage Announcement
                   </label>
                   <input
                     type="text"
-                    value={settings.campusLocation}
+                    value={settings.announcement}
                     onChange={(e) =>
-                      setSettings({ ...settings, campusLocation: e.target.value })
+                      setSettings({ ...settings, announcement: e.target.value })
                     }
-                    className="mt-1.5 h-10 w-full rounded-sm border border-white/15 bg-black/30 px-3 text-sm"
-                  />
-                </div>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-3">
-                <div>
-                  <label className="block font-mono text-[10px] tracking-[0.16em] text-white/60 uppercase">
-                    Instagram URL
-                  </label>
-                  <input
-                    type="url"
-                    value={settings.instagramUrl ?? ""}
-                    onChange={(e) =>
-                      setSettings({ ...settings, instagramUrl: e.target.value })
-                    }
-                    placeholder="https://instagram.com/..."
                     className="mt-1.5 h-10 w-full rounded-sm border border-white/15 bg-black/30 px-3 text-sm"
                   />
                 </div>
                 <div>
                   <label className="block font-mono text-[10px] tracking-[0.16em] text-white/60 uppercase">
-                    YouTube URL
+                    About Page Lead
                   </label>
-                  <input
-                    type="url"
-                    value={settings.youtubeUrl ?? ""}
+                  <textarea
+                    rows={3}
+                    value={settings.aboutLead}
                     onChange={(e) =>
-                      setSettings({ ...settings, youtubeUrl: e.target.value })
+                      setSettings({ ...settings, aboutLead: e.target.value })
                     }
-                    placeholder="https://youtube.com/..."
-                    className="mt-1.5 h-10 w-full rounded-sm border border-white/15 bg-black/30 px-3 text-sm"
+                    className="mt-1.5 w-full rounded-sm border border-white/15 bg-black/30 p-3 text-sm"
                   />
                 </div>
-                <div>
-                  <label className="block font-mono text-[10px] tracking-[0.16em] text-white/60 uppercase">
-                    X / Twitter URL
-                  </label>
-                  <input
-                    type="url"
-                    value={settings.twitterUrl ?? ""}
-                    onChange={(e) =>
-                      setSettings({ ...settings, twitterUrl: e.target.value })
-                    }
-                    placeholder="https://x.com/..."
-                    className="mt-1.5 h-10 w-full rounded-sm border border-white/15 bg-black/30 px-3 text-sm"
-                  />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block font-mono text-[10px] tracking-[0.16em] text-white/60 uppercase">
+                      Contact Email
+                    </label>
+                    <input
+                      type="email"
+                      value={settings.contactEmail}
+                      onChange={(e) =>
+                        setSettings({ ...settings, contactEmail: e.target.value })
+                      }
+                      className="mt-1.5 h-10 w-full rounded-sm border border-white/15 bg-black/30 px-3 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-mono text-[10px] tracking-[0.16em] text-white/60 uppercase">
+                      Campus Location
+                    </label>
+                    <input
+                      type="text"
+                      value={settings.campusLocation}
+                      onChange={(e) =>
+                        setSettings({ ...settings, campusLocation: e.target.value })
+                      }
+                      className="mt-1.5 h-10 w-full rounded-sm border border-white/15 bg-black/30 px-3 text-sm"
+                    />
+                  </div>
                 </div>
-              </div>
-              <button
-                type="submit"
-                className="rounded-full bg-[#F2EFE9] px-6 py-2.5 font-mono text-xs font-medium text-[#0C0C0E] uppercase"
-              >
-                Save Content
-              </button>
-            </form>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div>
+                    <label className="block font-mono text-[10px] tracking-[0.16em] text-white/60 uppercase">
+                      Instagram URL
+                    </label>
+                    <input
+                      type="url"
+                      value={settings.instagramUrl ?? ""}
+                      onChange={(e) =>
+                        setSettings({ ...settings, instagramUrl: e.target.value })
+                      }
+                      placeholder="https://instagram.com/..."
+                      className="mt-1.5 h-10 w-full rounded-sm border border-white/15 bg-black/30 px-3 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-mono text-[10px] tracking-[0.16em] text-white/60 uppercase">
+                      YouTube URL
+                    </label>
+                    <input
+                      type="url"
+                      value={settings.youtubeUrl ?? ""}
+                      onChange={(e) =>
+                        setSettings({ ...settings, youtubeUrl: e.target.value })
+                      }
+                      placeholder="https://youtube.com/..."
+                      className="mt-1.5 h-10 w-full rounded-sm border border-white/15 bg-black/30 px-3 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-mono text-[10px] tracking-[0.16em] text-white/60 uppercase">
+                      X / Twitter URL
+                    </label>
+                    <input
+                      type="url"
+                      value={settings.twitterUrl ?? ""}
+                      onChange={(e) =>
+                        setSettings({ ...settings, twitterUrl: e.target.value })
+                      }
+                      placeholder="https://x.com/..."
+                      className="mt-1.5 h-10 w-full rounded-sm border border-white/15 bg-black/30 px-3 text-sm"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  className="rounded-full bg-[#F2EFE9] px-6 py-2.5 font-mono text-xs font-medium text-[#0C0C0E] uppercase"
+                >
+                  Save Content
+                </button>
+              </form>
             </div>
           )}
 
