@@ -49,7 +49,7 @@ export async function POST(request: Request) {
     const date = sanitizeText(body?.date, 60)
     const year = sanitizeText(body?.year, 10) || String(new Date().getFullYear())
     const description = sanitizeText(body?.description, 600)
-    const coverUrl = sanitizeText(body?.coverUrl, 500)
+    const coverUrl = sanitizeText(body?.coverUrl, 2_000_000)
     const approved = Boolean(body?.approved)
 
     if (!title || !event || !date || !description || !isValidUrlOrPath(coverUrl)) {

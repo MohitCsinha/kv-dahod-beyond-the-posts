@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     const body = await request.json()
     const title = sanitizeText(body?.title, 140)
     const caption = sanitizeText(body?.caption, 800)
-    const imageUrl = sanitizeText(body?.imageUrl, 500)
+    const imageUrl = sanitizeText(body?.imageUrl, 2_000_000)
     const category = sanitizeText(body?.category, 40)
     const albumSlug = sanitizeText(body?.albumSlug, 100)
 
